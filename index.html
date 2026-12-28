@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Energy Quest: The Journey to Power City</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Persistent full-bleed 2D side-scrolling adventure canvas -->
+    <canvas id="gameCanvas" class="game-canvas" aria-label="Energy Quest Adventure World"></canvas>
+
+    <!-- ================================================================
+         SCREEN 1: TITLE SCREEN
+         ================================================================ -->
+    <section id="screenTitle" class="screen screen-title active" aria-label="Title Screen">
+      <div class="title-card">
+        <div class="title-kicker">VOICE-CONTROLLED ADVENTURE · 語音冒險教室</div>
+        <h1 class="title-heading">
+          <span class="title-energy">ENERGY</span>
+          <span class="title-quest">QUEST</span>
+        </h1>
+        <p class="title-subtitle">The Journey to Power City</p>
+
+        <div class="title-actions">
+          <button id="btnStartAdventure" class="btn btn-primary btn-xl" type="button">
+            Start Adventure
+          </button>
+          <button id="btnTitleReview" class="btn btn-secondary btn-lg" type="button">
+            Review Guide
+          </button>
+        </div>
+
+        <div class="title-status-row">
+          <span id="titleMicBadge" class="status-pill status-pending">Checking voice…</span>
+          <button id="btnTitleAssets" class="status-pill status-pending clickable-pill" type="button">
+            Checking images…
+          </button>
+          <button id="btnTitleFullscreen" class="status-pill clickable-pill" type="button">
+            ⛶ Fullscreen
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SCREEN 2: ILLUSTRATED WORLD SELECTION MAP
+         ================================================================ -->
+    <section id="screenMap" class="screen screen-map" aria-label="World Selection Map">
+      <header class="map-header">
+        <div class="map-title-group">
+          <button id="btnMapHome" class="btn btn-icon-pill" type="button" title="Back to Title">
+            ← Home
+          </button>
+          <div>
+            <h2 class="map-title">Choose Your Adventure World</h2>
+            <p class="map-subtitle">Every destination mixes Renewable &amp; Non-renewable vocabulary!</p>
+          </div>
+        </div>
+        <div class="map-header-right">
+          <span id="mapTokenBadge" class="hud-chip hud-chip-token">⚡ 0</span>
+          <span id="mapWorldsBadge" class="hud-chip">🗺 0 / 7</span>
+          <button id="btnMapAssets" class="btn btn-chip" type="button">Assets</button>
+          <button id="btnMapSound" class="btn btn-chip" type="button">SFX ON</button>
+          <button id="btnMapFullscreen" class="btn btn-chip" type="button">⛶</button>
+        </div>
+      </header>
+
+      <!-- Missing image warning banner (shown whenever any PNG is missing) -->
+      <div id="mapAssetWarning" class="asset-warning-banner hidden" role="alert">
+        <span class="warn-icon">⚠</span>
+        <span id="mapAssetWarningText">Some vocabulary images are missing in <code>images/</code>.</span>
+        <button id="btnMapWarningOpen" class="btn btn-xs btn-warn" type="button">Inspect Files</button>
+      </div>
+
+      <!-- Hand-crafted illustrated adventure map SVG -->
+      <div class="map-stage">
+        <svg id="worldMapSvg" class="world-map-svg" viewBox="0 0 1100 560" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Illustrated Adventure Map with 7 Destinations">
+          <defs>
+            <linearGradient id="oceanGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0284c7" />
+              <stop offset="50%" stop-color="#0ea5e9" />
+              <stop offset="100%" stop-color="#0369a1" />
+            </linearGradient>
+            <linearGradient id="landGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#86efac" />
+              <stop offset="45%" stop-color="#4ade80" />
+              <stop offset="80%" stop-color="#a3e635" />
+              <stop offset="100%" stop-color="#fde68a" />
+            </linearGradient>
+            <linearGradient id="cityIslandGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#38bdf8" />
+              <stop offset="100%" stop-color="#1e293b" />
+            </linearGradient>
+            <filter id="islandShadow" x="-10%" y="-10%" width="120%" height="120%">
+              <feDropShadow dx="0" dy="10" stdDeviation="8" flood-color="#0c4a6e" flood-opacity="0.4" />
+            </filter>
+          </defs>
+
+          <!-- Ocean background -->
+          <rect x="0" y="0" width="1100" height="560" rx="26" fill="url(#oceanGrad)" />
+
+          <!-- Subtle decorative sea waves -->
+          <g fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="3" stroke-linecap="round">
+            <path d="M55 95 q20 -10 40 0 t40 0" />
+            <path d="M180 510 q22 -10 44 0 t44 0" />
+            <path d="M840 90 q22 -10 44 0 t44 0" />
+            <path d="M900 495 q22 -10 44 0 t44 0" />
+            <path d="M520 515 q22 -10 44 0 t44 0" />
+            <path d="M620 65 q18 -8 36 0 t36 0" />
+          </g>
+
+          <!-- Main adventure continent -->
+          <path filter="url(#islandShadow)" fill="url(#landGrad)" stroke="#fef08a" stroke-width="6"
+            d="M85,360 C72,270 140,185 240,152 C335,120 405,112 495,115 C590,118 655,165 695,220
+               C730,270 765,335 765,405 C765,470 680,492 595,480 C520,468 470,498 380,482
+               C295,468 230,492 150,468 C98,452 92,415 85,360 Z" />
+
+          <!-- Volcano island -->
+          <path filter="url(#islandShadow)" fill="#78716c" stroke="#fed7aa" stroke-width="5"
+            d="M675,185 C670,130 730,108 795,128 C848,144 865,205 820,248 C775,288 688,265 675,185 Z" />
+
+          <!-- Power City island -->
+          <path filter="url(#islandShadow)" fill="url(#cityIslandGrad)" stroke="#fde047" stroke-width="5"
+            d="M855,288 C850,218 935,190 995,228 C1050,262 1045,355 985,388 C920,422 862,368 855,288 Z" />
+
+          <!-- Biome landscape illustrations -->
+          <!-- Green Forest trees -->
+          <g fill="#15803d" opacity="0.88">
+            <polygon points="108,365 122,322 136,365" />
+            <polygon points="175,352 192,300 209,352" />
+            <polygon points="122,442 136,400 150,442" />
+            <polygon points="210,438 223,404 236,438" />
+          </g>
+          <!-- Windy Coast sandy rim & tiny offshore turbines -->
+          <ellipse cx="245" cy="182" rx="76" ry="26" fill="#fde68a" opacity="0.65" />
+          <g stroke="#ffffff" stroke-width="3" stroke-linecap="round">
+            <line x1="145" y1="120" x2="145" y2="85" />
+            <line x1="145" y1="85" x2="132" y2="78" />
+            <line x1="145" y1="85" x2="158" y2="78" />
+            <line x1="145" y1="85" x2="145" y2="100" />
+            <line x1="175" y1="112" x2="175" y2="80" />
+            <line x1="175" y1="80" x2="164" y2="74" />
+            <line x1="175" y1="80" x2="186" y2="74" />
+          </g>
+          <!-- Waterfall Valley river -->
+          <path d="M462,250 C420,285 455,345 430,425 C418,458 395,480 390,486" fill="none" stroke="#38bdf8" stroke-width="18" stroke-linecap="round" opacity="0.82" />
+          <path d="M462,250 C420,285 455,345 430,425" fill="none" stroke="#e0f2fe" stroke-width="4" stroke-dasharray="10 12" stroke-linecap="round" />
+          <!-- Mountain Pass peaks -->
+          <g>
+            <polygon points="405,212 455,118 505,212" fill="#64748b" />
+            <polygon points="438,150 455,118 472,150 462,144 455,152 448,144" fill="#f8fafc" />
+            <polygon points="478,218 525,132 572,218" fill="#475569" />
+            <polygon points="508,162 525,132 542,162 532,156 525,164 518,156" fill="#f8fafc" />
+          </g>
+          <!-- Underground Cavern rocky mound -->
+          <path d="M615,418 Q672,315 738,418 Z" fill="#57534e" />
+          <path d="M648,418 Q676,368 704,418 Z" fill="#1e1b4b" />
+          <polygon points="665,392 674,376 682,392" fill="#38bdf8" />
+          <!-- Volcano cone -->
+          <polygon points="695,212 745,118 795,212" fill="#44403c" />
+          <ellipse cx="745" cy="121" rx="18" ry="6" fill="#f97316" />
+          <!-- Power City skyline -->
+          <g fill="#0f172a" stroke="#67e8f9" stroke-width="1.5">
+            <rect x="888" y="242" width="22" height="58" rx="3" />
+            <rect x="916" y="216" width="26" height="84" rx="3" />
+            <rect x="948" y="232" width="24" height="68" rx="3" />
+            <rect x="976" y="254" width="20" height="46" rx="3" />
+          </g>
+          <g fill="#fde047">
+            <rect x="922" y="226" width="5" height="6" />
+            <rect x="932" y="226" width="5" height="6" />
+            <rect x="922" y="240" width="5" height="6" />
+            <rect x="932" y="240" width="5" height="6" />
+            <rect x="895" y="252" width="5" height="6" />
+            <rect x="955" y="244" width="5" height="6" />
+          </g>
+
+          <!-- Compass rose -->
+          <g transform="translate(88 86)">
+            <circle cx="0" cy="0" r="32" fill="rgba(15,23,42,0.45)" stroke="#fde047" stroke-width="2.5" />
+            <polygon points="0,-24 6,0 0,6 -6,0" fill="#fde047" />
+            <polygon points="0,24 6,0 0,-6 -6,0" fill="#ffffff" opacity="0.85" />
+            <text x="0" y="-37" text-anchor="middle" fill="#fef9c3" font-size="13" font-weight="800">N</text>
+          </g>
+
+          <!-- Routes & clickable world pins populated by js/game.js -->
+          <g id="mapRoutesLayer"></g>
+          <g id="mapPinsLayer"></g>
+        </svg>
+      </div>
+
+      <!-- Classroom Setup & Special Modes Bar -->
+      <footer class="map-footer">
+        <div class="map-setting-group">
+          <label class="inline-label" for="selectWorldLength">Encounters:</label>
+          <select id="selectWorldLength" class="select-pill">
+            <option value="4">4 (Quick)</option>
+            <option value="6" selected>6 (Standard)</option>
+            <option value="8">8 (Extended)</option>
+          </select>
+
+          <label class="toggle-pill" for="toggleCategories">
+            <input id="toggleCategories" type="checkbox" checked />
+            <span>Category Terms</span>
+          </label>
+
+          <label class="inline-label" for="selectTeamCount">Teams:</label>
+          <select id="selectTeamCount" class="select-pill">
+            <option value="0" selected>Off</option>
+            <option value="2">2 Teams</option>
+            <option value="3">3 Teams</option>
+            <option value="4">4 Teams</option>
+          </select>
+          <button id="btnEditTeams" class="btn btn-xs hidden" type="button">Edit Names</button>
+        </div>
+
+        <div class="map-special-group">
+          <button id="btnPracticeCategories" class="btn btn-secondary btn-sm" type="button">
+            Practice Categories
+          </button>
+          <button id="btnOpenReviewFromMap" class="btn btn-secondary btn-sm" type="button">
+            Review Chart
+          </button>
+          <button id="btnStartFinalChallenge" class="btn btn-accent btn-sm" type="button">
+            ⚡ Final Challenge
+          </button>
+        </div>
+      </footer>
+    </section>
+
+    <!-- ================================================================
+         SCREEN 3: ACTIVE GAMEPLAY SCREEN
+         ================================================================ -->
+    <section id="screenGame" class="screen screen-game" aria-label="Gameplay Screen">
+      <!-- Slim Top Classroom HUD -->
+      <header class="game-hud">
+        <div class="hud-left">
+          <button id="btnGameMap" class="btn btn-icon-pill" type="button" title="Back to World Map">
+            ← Map
+          </button>
+          <div class="hud-world-meta">
+            <span id="hudWorldName" class="hud-world-name">Green Forest</span>
+            <span id="hudWorldZh" class="hud-world-zh">綠意森林</span>
+          </div>
+          <span id="hudModePill" class="hud-mode-pill hidden">FINAL CHALLENGE</span>
+        </div>
+
+        <div class="hud-center">
+          <div id="hudProgressDots" class="progress-dots" aria-label="Journey Progress"></div>
+          <span id="hudProgressText" class="hud-progress-text">1 / 6</span>
+        </div>
+
+        <div class="hud-right">
+          <span id="hudTokens" class="hud-chip hud-chip-token">⚡ 0</span>
+          <button id="btnHudPause" class="btn btn-chip" type="button" title="Pause (P)">⏸ Pause</button>
+          <button id="btnHudSound" class="btn btn-chip" type="button" title="Toggle Sound">SFX ON</button>
+          <button id="btnHudAssets" class="btn btn-chip" type="button" title="Image Assets Check">Assets</button>
+          <button id="btnHudFullscreen" class="btn btn-chip" type="button" title="Fullscreen">⛶</button>
+        </div>
+      </header>
+
+      <!-- Optional Team Score Strip -->
+      <div id="teamStrip" class="team-strip hidden" aria-label="Team Scores"></div>
+
+      <!-- Success Celebration Banner (shown while explorer travels full-screen!) -->
+      <div id="successBanner" class="success-banner hidden" role="status" aria-live="polite">
+        <div class="success-badge-row">
+          <span id="successCategoryBadge" class="cat-badge">Renewable Energy</span>
+          <span id="successFossilBadge" class="cat-badge cat-badge-warn hidden"></span>
+        </div>
+        <div class="success-word-row">
+          <span id="successTerm" class="success-term">Solar energy</span>
+          <span id="successZh" class="success-zh">太陽能</span>
+        </div>
+        <div id="successDetail" class="success-detail">Solar-powered gate opens!</div>
+      </div>
+
+      <!-- Encounter Mission Card (floats cleanly right-side while explorer waits left-side) -->
+      <aside id="encounterCard" class="encounter-card" aria-label="Energy Vocabulary Encounter">
+        <div class="encounter-top-row">
+          <span id="encounterQuestion" class="encounter-question">What energy source is this?</span>
+          <span id="encounterAttemptBadge" class="attempt-badge">Attempt 1</span>
+        </div>
+
+        <!-- LARGE Provided PNG Vocabulary Image Frame -->
+        <div id="encounterImageFrame" class="encounter-image-frame" title="Use your voice to answer!">
+          <img id="encounterImage" class="encounter-image" alt="Energy source picture" draggable="false" />
+          <div id="encounterImageMissing" class="image-missing-box hidden">
+            <div class="missing-title">⚠ Missing Image File</div>
+            <div class="missing-path" id="missingImagePath">images/Solar energy.png</div>
+            <div class="missing-note">Place this exact PNG file inside the <code>images/</code> folder.</div>
+          </div>
+          <div id="clickGuardToast" class="click-guard-toast hidden">
+            🎤 Speak the English answer to move!
+          </div>
+        </div>
+
+        <!-- Special Stage-2 Sentence Prompt (for COAL and OIL after attempt 1) -->
+        <div id="sentencePromptBox" class="sentence-prompt-box hidden" role="status">
+          <div class="sentence-prompt-label">Try saying it in a sentence!</div>
+          <div id="sentencePromptText" class="sentence-prompt-text">"This is coal!"</div>
+        </div>
+
+        <!-- Helpful Hint Box (shown on attempt 2+) -->
+        <div id="hintBox" class="hint-box hidden">
+          <span class="hint-icon">💡</span>
+          <span id="hintText"></span>
+        </div>
+
+        <!-- Animated Voice Recognition Dock -->
+        <div class="mic-dock">
+          <button id="btnMic" class="mic-btn" type="button" aria-label="Activate Microphone">
+            <span class="mic-ring mic-ring-1"></span>
+            <span class="mic-ring mic-ring-2"></span>
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="3" width="6" height="11" rx="3" fill="rgba(255,255,255,0.22)" />
+              <path d="M5 10v1a7 7 0 0 0 14 0v-1" />
+              <line x1="12" y1="18" x2="12" y2="21" />
+              <line x1="8.5" y1="21" x2="15.5" y2="21" />
+            </svg>
+          </button>
+
+          <div class="mic-status-col">
+            <div id="micStatusTitle" class="mic-status-title">Listening…</div>
+            <div id="micFeedbackText" class="mic-feedback-text">Say the English energy source clearly!</div>
+            <div id="micHeardPill" class="mic-heard-pill hidden"></div>
+          </div>
+        </div>
+
+        <!-- Teacher Classroom Controls inside Encounter Card -->
+        <div class="teacher-controls-bar">
+          <button id="btnRepeatQuestion" class="btn btn-ctrl" type="button" title="Repeat Question (R)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+            <span>Repeat</span>
+          </button>
+          <button id="btnRestartWorld" class="btn btn-ctrl" type="button" title="Restart World">
+            ↺ Restart
+          </button>
+          <button id="btnSkipEncounter" class="btn btn-ctrl" type="button" title="Skip Encounter">
+            ⏭ Skip
+          </button>
+          <button id="btnTeacherAccept" class="btn btn-accept" type="button" title="Teacher Manual Accept (T)">
+            ✓ Teacher Accept
+          </button>
+        </div>
+      </aside>
+    </section>
+
+    <!-- ================================================================
+         SCREEN 4: FINAL SUMMARY & EDUCATIONAL REVIEW
+         ================================================================ -->
+    <section id="screenSummary" class="screen screen-summary" aria-label="Final Summary and Educational Review">
+      <div class="summary-container">
+        <header class="summary-header">
+          <div class="summary-kicker">ADVENTURE COMPLETE · 能源冒險完成！</div>
+          <h2 class="summary-title">Power City Journey Summary</h2>
+          <p class="summary-subtitle">Great speaking, explorers! Let's review every energy source.</p>
+        </header>
+
+        <!-- Stats Strip -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div id="statEncountered" class="stat-value">0</div>
+            <div class="stat-label">Vocabulary Encountered</div>
+          </div>
+          <div class="stat-card stat-card-green">
+            <div id="statRecognized" class="stat-value">0</div>
+            <div class="stat-label">Correctly Recognized</div>
+          </div>
+          <div class="stat-card stat-card-gold">
+            <div id="statTokens" class="stat-value">0</div>
+            <div class="stat-label">Energy Tokens Collected</div>
+          </div>
+          <div class="stat-card stat-card-blue">
+            <div id="statWorlds" class="stat-value">0</div>
+            <div class="stat-label">Destinations Explored</div>
+          </div>
+        </div>
+
+        <!-- Explored Worlds Badges & Optional Team Podium -->
+        <div id="exploredWorldsRow" class="explored-worlds-row"></div>
+        <div id="summaryTeamsRow" class="summary-teams-row hidden"></div>
+
+        <!-- Educational Review Section -->
+        <div class="review-grid">
+          <!-- Renewable Energy -->
+          <div class="review-column review-renewable">
+            <div class="review-col-head">
+              <h3>A. Renewable Energy</h3>
+              <span class="review-zh-tag">再生能源</span>
+            </div>
+            <p class="review-col-desc">Energy that naturally refills and keeps coming back.</p>
+            <div id="reviewRenewableList" class="review-card-list"></div>
+
+            <!-- Wind Power Vocabulary Comparison -->
+            <div class="wind-distinction-box">
+              <div class="wind-distinction-head">Wind Power Vocabulary · 風力發電比較</div>
+              <div id="reviewWindList" class="wind-card-grid"></div>
+            </div>
+          </div>
+
+          <!-- Non-renewable Energy -->
+          <div class="review-column review-nonrenewable">
+            <div class="review-col-head">
+              <h3>B. Non-renewable Energy</h3>
+              <span class="review-zh-tag">不可再生能源</span>
+            </div>
+            <p class="review-col-desc">Limited energy supplies that can run out.</p>
+
+            <div class="fossil-group-box">
+              <div class="sub-group-title">🔥 Fossil Fuels · 化石燃料 (Coal, Oil, Natural Gas)</div>
+              <div id="reviewFossilList" class="review-card-list"></div>
+            </div>
+
+            <div class="nuclear-callout-box">
+              <div class="nuclear-callout-badge">IMPORTANT DISTINCTION · 重要觀念</div>
+              <div class="nuclear-callout-text">
+                <strong>Nuclear energy (核能)</strong> is <strong>non-renewable</strong>,
+                but it is <strong class="highlight-not">NOT a fossil fuel!</strong>
+              </div>
+              <div id="reviewNuclearList" class="review-card-list"></div>
+            </div>
+
+            <div id="reviewConceptList" class="review-card-list concept-list"></div>
+          </div>
+        </div>
+
+        <footer class="summary-actions">
+          <button id="btnSummaryMap" class="btn btn-secondary btn-lg" type="button">
+            Explore More Worlds
+          </button>
+          <button id="btnSummaryReplayFinal" class="btn btn-accent btn-lg" type="button">
+            ⚡ Play Final Challenge
+          </button>
+          <button id="btnSummaryResetSession" class="btn btn-primary btn-lg" type="button">
+            New Class Session
+          </button>
+        </footer>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         MODAL: WORLD COMPLETE
+         ================================================================ -->
+    <div id="modalWorldComplete" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="wcTitle">
+      <div class="modal-card modal-world-complete">
+        <div class="modal-kicker">DESTINATION CLEARED!</div>
+        <h3 id="wcTitle" class="modal-title">Green Forest Complete!</h3>
+        <div id="wcStats" class="wc-stats"></div>
+        <p class="wc-next-note">Ready for the randomized Final Challenge, or explore another destination?</p>
+        <div class="modal-actions-stack">
+          <button id="btnWcFinalChallenge" class="btn btn-accent btn-lg" type="button">
+            ⚡ Start Final Challenge (All Vocabulary)
+          </button>
+          <div class="modal-actions-row">
+            <button id="btnWcChooseWorld" class="btn btn-secondary" type="button">
+              Choose Another World
+            </button>
+            <button id="btnWcReview" class="btn btn-secondary" type="button">
+              View Review Chart
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================================
+         MODAL: PAUSE OVERLAY
+         ================================================================ -->
+    <div id="modalPause" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
+      <div class="modal-card modal-pause">
+        <h3 id="pauseTitle" class="modal-title">⏸ Game Paused</h3>
+        <p class="modal-sub">Microphone listening is paused for the class.</p>
+        <div class="modal-actions-stack">
+          <button id="btnPauseResume" class="btn btn-primary btn-lg" type="button">Resume Adventure</button>
+          <button id="btnPauseRestart" class="btn btn-secondary" type="button">Restart This World</button>
+          <button id="btnPauseMap" class="btn btn-secondary" type="button">Back to World Map</button>
+        </div>
+        <div class="shortcut-note">
+          Shortcuts: <kbd>M</kbd> Mic · <kbd>R</kbd> Repeat · <kbd>T</kbd> Teacher Accept · <kbd>P</kbd> Pause
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================================
+         MODAL: TEAM NAMES EDITOR
+         ================================================================ -->
+    <div id="modalTeams" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="teamsModalTitle">
+      <div class="modal-card">
+        <h3 id="teamsModalTitle" class="modal-title">Edit Team Names</h3>
+        <div id="teamInputsWrap" class="team-inputs-wrap"></div>
+        <div class="modal-actions-row">
+          <button id="btnTeamsCancel" class="btn btn-secondary" type="button">Cancel</button>
+          <button id="btnTeamsSave" class="btn btn-primary" type="button">Save Teams</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================================
+         MODAL: IMAGE ASSETS & VOICE DIAGNOSTICS
+         ================================================================ -->
+    <div id="modalAssets" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="assetsModalTitle">
+      <div class="modal-card modal-wide">
+        <div class="modal-header-row">
+          <div>
+            <h3 id="assetsModalTitle" class="modal-title">Assets &amp; Voice Check</h3>
+            <p class="modal-sub">Exact filenames checked inside the local <code>images/</code> folder.</p>
+          </div>
+          <button id="btnAssetsClose" class="btn btn-chip" type="button">✕ Close</button>
+        </div>
+
+        <div id="diagnosticsSummary" class="diag-summary"></div>
+        <div id="assetsTableWrap" class="assets-grid"></div>
+
+        <div class="modal-actions-row">
+          <button id="btnRecheckAssets" class="btn btn-secondary" type="button">↻ Re-check Images</button>
+          <button id="btnAssetsDone" class="btn btn-primary" type="button">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ordered classic scripts so double-clicking index.html works with zero build step -->
+  <script src="js/vocabulary.js"></script>
+  <script src="js/worlds.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/speech.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
